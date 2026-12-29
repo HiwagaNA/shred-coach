@@ -242,7 +242,7 @@ const RAW=[
   ["d1-row","","Chest-supported machine row",3,8,12,10,C2,"Elbows about 45° out. Let the shoulder blades spread at the bottom",1],
   ["d1-pulldown","","Lat pulldown (neutral grip)",3,8,12,10,C2,"Arms straight at the top. Drive the elbows to your ribs",1],
   ["d1-pecdeck","A1","Pec deck",3,10,15,5,IS,"Pause 1 s in the stretch"],
-  ["d1-revpec","A2","Reverse pec deck, one arm, sitting sideways",3,12,20,5,IS,"Same machine: swing the handles back. Move the arm, not the shoulder blade"]]],
+  ["n1-revpec","A2","Reverse pec deck (both arms, palms facing in)",3,12,20,5,IS,"Same machine: swing the handles back and face the pad. Move the arms, not the shoulder blades"]]],
  ["n2","Shoulders & Arms","Tue",[
   ["d2-cuffed","","One-arm cable lateral raise (cuff or handle)",5,10,15,5,IS,"Pulley at hand height, so the bottom of the rep is loaded. Weight per arm"],
   ["d2-shpress","","Machine shoulder press",2,8,12,10,C2,"Lower until the hands reach ear level or below",1],
@@ -278,6 +278,8 @@ const DAYS=RAW.map(([id,name,dow,exs],i)=>({id,num:i+1,name,dow,ex:exs.map(a=>{
   return {id:eid,ss,name:nm,sets,min,max,inc,effort,note,big:!!big,day:id};
 })}));
 const EX={}; DAYS.forEach(d=>d.ex.forEach(e=>EX[e.id]=e));
+// Dropped from this program after it started: sets already logged still show in that day's workout history
+const RETIRED=[{id:"d1-revpec",ss:"A2",name:"Reverse pec deck, one arm",day:"n1"}];
 // Supersets can be split per pair (machines too far apart): then they run as straight sets with 2 min rest
 const pairKey=ex=>ex.day+":"+ex.ss[0];
 function isSS(ex){return !!(ex&&ex.ss)&&opt("supersets")!==false}
@@ -430,6 +432,7 @@ function ensure(){
   if(S.cal===undefined)S.cal=null;
   if(!Array.isArray(S.past))S.past=[];
   if(!S.prog)switchProgram();
+  const inc=S.settings.inc||{}; if(inc["n1-revpec"]==null&&inc["d1-revpec"]!=null)S.settings.inc=Object.assign({},inc,{"n1-revpec":inc["d1-revpec"]});  // same machine, same weight step
   // carry old weekly check-ins over once
   if(!S.settings.migratedDaily){(S.checkins&&S.checkins.weeks||[]).forEach(e=>{if(e&&e.date&&e.weight>0&&!(S.daily[e.date]&&S.daily[e.date].w))S.daily[e.date]=Object.assign({},S.daily[e.date],{w:e.weight});if(e&&e.date&&e.waist>0)S.meas.push({date:e.date,waist:e.waist})});S.settings.migratedDaily=true}
 }
@@ -491,7 +494,7 @@ function prList(){const ev=[];Object.keys(EX).forEach(id=>{const sets=[];const w
 const FOCUS={side:["Side delts",{"d2-cuffed":2,"n3-cablelat":2,"d5-leanin":2},{"d1-pecdeck":1,"d5-dbpreacher":1,"d2-crossext":1}],
   upper:["Upper chest",{"d4-incdb":2,"d1-incfly":2,"d4-lthfly":2},{"d5-dbpreacher":1,"d2-crossext":1,"d2-cuffed":1}],
   width:["Lats",{"d1-pulldown":2,"d4-1armpd":2,"d4-straightarm":2},{"d1-pecdeck":1,"d5-dbpreacher":1,"d2-crossext":1}],
-  arms:["Arms",{"d2-inccurl":2,"d5-ohdb":2,"d5-bayes":2,"d2-ohext":2},{"d1-pecdeck":1,"d1-revpec":1,"d1-row":1}]};
+  arms:["Arms",{"d2-inccurl":2,"d5-ohdb":2,"d5-bayes":2,"d2-ohext":2},{"d1-pecdeck":1,"n1-revpec":1,"d1-row":1}]};
 let BASE=null;
 function applyFocus(){
   if(!BASE)BASE={order:DAYS.map(d=>d.ex.slice()),sets:Object.fromEntries(Object.values(EX).map(e=>[e.id,e.sets]))};
@@ -664,7 +667,7 @@ function pStrength(el){
 
 
 /* ---------------- Workouts: end early, finish popup, history ---------------- */
-function sessionSets(day,week){const out=[];day.ex.forEach(e=>{const w=S.ex[e.id]&&S.ex[e.id].weeks&&S.ex[e.id].weeks[week];
+function sessionSets(day,week){const out=[];day.ex.concat(RETIRED.filter(e=>e.day===day.id)).forEach(e=>{const w=S.ex[e.id]&&S.ex[e.id].weeks&&S.ex[e.id].weeks[week];
     (w||[]).forEach((x,i)=>{if(x&&typeof x.r==="number")out.push({ex:e,s:i,x})})});return out}
 function sessionStats(day,week){const sets=sessionSets(day,week);if(!sets.length)return null;const ts=sets.map(z=>z.x.t).filter(Boolean);
   const start=ts.length?Math.min(...ts):0,meta=S.sessions&&S.sessions[day.id+":"+week]||{};const end=meta.end||(ts.length?Math.max(...ts):0);
@@ -864,7 +867,7 @@ const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let UI={editing:null,hist:{},incEdit:null};
 function route(){const h=(location.hash||"#train").slice(1);return h||"train"}
-function lastTrained(){let best=null,t=0;Object.keys(S.ex).forEach(id=>{const ws=S.ex[id].weeks||{};Object.values(ws).forEach(arr=>(arr||[]).forEach(x=>{if(x&&x.t>t&&x.t>=progStart()&&!x.seed){t=x.t;best=EX[id]&&EX[id].day}}))});return {day:best,t}}
+function lastTrained(){let best=null,t=0;Object.keys(S.ex).forEach(id=>{const ws=S.ex[id].weeks||{};Object.values(ws).forEach(arr=>(arr||[]).forEach(x=>{if(x&&x.t>t&&x.t>=progStart()&&!x.seed){t=x.t;best=(EX[id]||RETIRED.find(e=>e.id===id)||{}).day}}))});return {day:best,t}}
 function suggestedDay(){
   const states=DAYS.map(d=>({d,st:dayState(d)}));
   const inprog=states.find(x=>x.st.saw>0&&!x.st.complete&&x.st.done>0);
@@ -960,6 +963,9 @@ function renderDay(day){
 }
 // sessions from before the switch show their date instead of a week number
 function oldWk(id,k){const x=(S.ex[id].weeks[k]||[]).find(x=>x&&x.t);return x?shortDate(keyOf(new Date(x.t))):"Before"}
+// both arms share the stack, so the one-arm weight can't carry over: suggest a light first try instead
+function startHint(ex){if(ex.id!=="n1-revpec"||weekKeys(ex.id).length)return "";const k=weekKeys("d1-revpec").pop(),x=k&&S.ex["d1-revpec"].weeks[k].find(okSet);if(!x||!(x.w>0))return "";
+  return `<div class="warm">First time with both arms: you used ${fmtW(x.w)} lb with one, so try about ${fmtW(fl(x.w*1.5,incOf(ex)))} lb</div>`}
 function exCard(g,st){
   const ex=g.ex; const i=incOf(ex); const r0=g.rows[0];
   const trend=g.rows.map(r=>r.trend).find(Boolean);
@@ -975,7 +981,7 @@ function exCard(g,st){
   return `<section class="ex" id="ex-${ex.id}"><div class="ex-h">
      <div class="nm">${isSS(ex)?`<span class="ss">${ex.ss}</span>`:""}<span class="grow">${esc(ex.name)}</span><button class="linkbtn" data-act="hist" data-ex="${ex.id}">${histOpen?"Hide":"History"}</button></div>
      <div class="meta">${ex.min}–${ex.max} reps · ${esc(ex.effort)} · <button class="linkbtn plain" data-act="inc" data-ex="${ex.id}" aria-label="Change weight step">${i>0?"+"+fmtW(i)+" lb steps":"bodyweight"}</button>${ex.note?` · ${esc(ex.note)}`:""}${trend&&trend.c==="bad"?` · <b class="bad">${esc(trend.t)}${downTwice?", do 1 fewer set":""}</b>`:""}</div></div>
-     ${warmText(ex,r0)}${incEd}${hist}<div class="sets">${rows}</div></section>`;
+     ${warmText(ex,r0)}${startHint(ex)}${incEd}${hist}<div class="sets">${rows}</div></section>`;
 }
 function setRow(r,st){
   const key=r.ex.id+":"+r.s; const isNext=st.next===r; const editing=UI.editing===key||(UI.editing==null&&isNext);
