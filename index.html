@@ -239,7 +239,7 @@ const IS="1 RIR, last set failure";
 const RAW=[
  ["n1","Chest & Back","Mon",[
   ["d1-press","","Machine chest press",3,6,10,10,C2,"Handles at mid-chest. Full chest stretch before each press",1],
-  ["d1-row","","Chest-supported machine row",3,8,12,10,C2,"Elbows about 45° out. Let the shoulder blades spread at the bottom",1],
+  ["d1-row","","Chest-supported machine row",3,8,12,10,C2,"Wide handles, elbows about 60° out. Let the shoulder blades spread at the bottom",1],
   ["d1-pulldown","","Lat pulldown (neutral grip)",3,8,12,10,C2,"Arms straight at the top. Drive the elbows to your ribs",1],
   ["d1-pecdeck","A1","Pec deck",3,10,15,5,IS,"Pause 1 s in the stretch"],
   ["n1-revpec","A2","Reverse pec deck (both arms, palms facing in)",3,12,20,5,IS,"Same machine: swing the handles back and face the pad. Move the arms, not the shoulder blades"]]],
@@ -249,7 +249,7 @@ const RAW=[
   ["d2-inccurl","A1","Incline dumbbell curl (45-60°)",3,8,12,5,IS,"Elbows stay behind the body. Weight per dumbbell"],
   ["d5-ohdb","A2","Seated overhead dumbbell triceps extension",3,8,12,5,IS,"Same bench, back raised. One dumbbell, both hands: let it sink behind your head"],
   ["d2-hammer","B1","Rope hammer curl",3,10,15,5,IS,"Cable tower: rope on the low pulley. Thumbs up throughout"],
-  ["d5-rope","B2","Rope triceps pushdown",3,10,15,5,IS,"Same tower: rope on the high pulley. Elbows stay still"]]],
+  ["n2-ohrope","B2","Overhead rope triceps extension",3,10,15,5,IS,"Same rope and low pulley: turn to face away. Upper arms by the ears"]]],
  ["n3","Upper Chest & Lats","Thu",[
   ["d4-incdb","","Incline dumbbell press (30°)",3,8,12,5,C2,"Lower to a full chest stretch. Weight per dumbbell",1],
   ["d4-1armpd","","Half-kneeling one-arm cable pulldown",4,8,12,5,C2,"Reach up and slightly forward, then pull the elbow to the hip. Each side; weight per arm",1],
@@ -279,7 +279,11 @@ const DAYS=RAW.map(([id,name,dow,exs],i)=>({id,num:i+1,name,dow,ex:exs.map(a=>{
 })}));
 const EX={}; DAYS.forEach(d=>d.ex.forEach(e=>EX[e.id]=e));
 // Dropped from this program after it started: sets already logged still show in that day's workout history
-const RETIRED=[{id:"d1-revpec",ss:"A2",name:"Reverse pec deck, one arm",day:"n1"}];
+const RETIRED=[{id:"d1-revpec",ss:"A2",name:"Reverse pec deck, one arm",day:"n1"},
+  {id:"d5-rope",ss:"B2",name:"Rope triceps pushdown",day:"n2"}];
+// New lifts whose old weight can't carry over: suggest a first try from the closest lift [source id, factor, text]
+const HINT={"n1-revpec":["d1-revpec",1.5,(o,n)=>`First time with both arms: you used ${o} lb with one, so try about ${n} lb`],
+  "n2-ohrope":["d2-ohext",0.9,(o,n)=>`Same lift as Day 4, for more reps: you last used ${o} lb, so try about ${n} lb`]};
 // Supersets can be split per pair (machines too far apart): then they run as straight sets with 2 min rest
 const pairKey=ex=>ex.day+":"+ex.ss[0];
 function isSS(ex){return !!(ex&&ex.ss)&&opt("supersets")!==false}
@@ -432,7 +436,7 @@ function ensure(){
   if(S.cal===undefined)S.cal=null;
   if(!Array.isArray(S.past))S.past=[];
   if(!S.prog)switchProgram();
-  const inc=S.settings.inc||{}; if(inc["n1-revpec"]==null&&inc["d1-revpec"]!=null)S.settings.inc=Object.assign({},inc,{"n1-revpec":inc["d1-revpec"]});  // same machine, same weight step
+  Object.entries(HINT).forEach(([id,[from]])=>{const inc=S.settings.inc||{};if(inc[id]==null&&inc[from]!=null)S.settings.inc=Object.assign({},inc,{[id]:inc[from]})});  // same machine, same weight step
   // carry old weekly check-ins over once
   if(!S.settings.migratedDaily){(S.checkins&&S.checkins.weeks||[]).forEach(e=>{if(e&&e.date&&e.weight>0&&!(S.daily[e.date]&&S.daily[e.date].w))S.daily[e.date]=Object.assign({},S.daily[e.date],{w:e.weight});if(e&&e.date&&e.waist>0)S.meas.push({date:e.date,waist:e.waist})});S.settings.migratedDaily=true}
 }
@@ -963,9 +967,8 @@ function renderDay(day){
 }
 // sessions from before the switch show their date instead of a week number
 function oldWk(id,k){const x=(S.ex[id].weeks[k]||[]).find(x=>x&&x.t);return x?shortDate(keyOf(new Date(x.t))):"Before"}
-// both arms share the stack, so the one-arm weight can't carry over: suggest a light first try instead
-function startHint(ex){if(ex.id!=="n1-revpec"||weekKeys(ex.id).length)return "";const k=weekKeys("d1-revpec").pop(),x=k&&S.ex["d1-revpec"].weeks[k].find(okSet);if(!x||!(x.w>0))return "";
-  return `<div class="warm">First time with both arms: you used ${fmtW(x.w)} lb with one, so try about ${fmtW(fl(x.w*1.5,incOf(ex)))} lb</div>`}
+function startHint(ex){const h=HINT[ex.id];if(!h||weekKeys(ex.id).length)return "";const k=weekKeys(h[0]).pop(),x=k&&S.ex[h[0]].weeks[k].find(okSet);if(!x||!(x.w>0))return "";
+  return `<div class="warm">${h[2](fmtW(x.w),fmtW(fl(x.w*h[1],incOf(ex))))}</div>`}
 function exCard(g,st){
   const ex=g.ex; const i=incOf(ex); const r0=g.rows[0];
   const trend=g.rows.map(r=>r.trend).find(Boolean);
