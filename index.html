@@ -233,66 +233,58 @@ details.fold>summary::-webkit-details-marker{display:none}
 "use strict";
 /* ---------------- Program ---------------- */
 const C2="1-2 RIR, all sets (no failure)";
-// [id, superset, name, sets, repMin, repMax, increment lb, effort, note, legCompound]
+const IS="1 RIR, last set failure";
+// [id, superset, name, sets, repMin, repMax, increment lb, effort, note, big lift (longer rest)]
+// An exercise keeps its id across programs, so its logged numbers follow it.
 const RAW=[
- ["d1","Chest & Back","Mon",[
-  ["d1-press","","Machine chest press (flat)",3,8,12,10,C2,"Flat = mid/lower chest"],
-  ["d1-pulldown","","Lat pulldown (any comfortable grip)",3,8,12,10,C2,"Grip width doesn't change lat growth: pick the comfiest"],
-  ["d1-incfly","A1","Incline cable fly (bench at 30° between cables)",3,8,12,5,"1 RIR, last set failure + LP","Cable tower, pulleys low. Upper chest"],
-  ["d1-shrug","A2","Cable shrug",2,10,15,10,"Last set failure","Same low pulleys: step off the bench. 1 s hold at top"],
-  ["d1-row","","Chest-supported machine row",3,8,12,10,C2,"Let shoulders reach forward at the stretch"],
-  ["d1-pecdeck","B1","Pec deck / machine fly",2,10,15,5,"Last set failure + LP","Same machine as B2. Start in a full stretch"],
-  ["d1-revpec","B2","Reverse pec deck, one arm, sitting sideways",3,12,20,5,"1 RIR, last set failure","Same machine: swing the handles back. Sideways = deeper stretch"],
-  ["d1-pullover","","Machine or cable lat pullover",2,10,15,5,"Failure + LP","Lats only, no biceps"]]],
- ["d2","Shoulders & Arms","Tue",[
-  ["d2-cuffed","","Behind-the-back cuffed cable lateral raise",4,10,15,5,"1 RIR, last set failure + LP","Side delts first while fresh; weight per arm"],
-  ["d2-shpress","","Machine shoulder press",2,8,12,10,C2,"Front + side delts"],
-  ["d2-machlat","","Machine lateral raise (standing type if available)",3,12,20,5,"Last set: drop set","Easy to drop-set"],
-  ["d2-inccurl","A1","Incline dumbbell curl (45-60°)",3,8,12,5,"1 RIR, last set failure","Bench + dumbbells. Weight per dumbbell"],
-  ["d5-ohdb","A2","Seated overhead dumbbell triceps extension",4,8,12,5,"1 RIR, last set failure","Same bench, back raised upright; one dumbbell, both hands. Long-head stretch"],
-  ["d2-hammer","B1","Rope hammer curl",2,10,15,5,"Last set failure","Cable tower: rope on the low pulley"],
-  ["d2-crossext","B2","Cross-body cable triceps extension",3,10,15,5,"1 RIR, last set failure","Same tower: pulley high. Weight per arm"],
-  ["d2-preacher","","Preacher curl (machine or dumbbell)",3,8,12,5,"Last set failure + LP",""]]],
- ["d3","Legs","Wed",[
-  ["d3-seatcurl","","Seated leg curl",4,8,12,10,"1 RIR, last set failure","Lean forward for more stretch"],
-  ["d3-hack","","Hack squat or pendulum squat (or 45° leg press)",4,8,12,20,C2,"Go deep: deep squats also grow the adductors and glutes",1],
-  ["d3-legext","","Leg extension, seat reclined (~40° at hip)",4,10,15,10,"1 RIR; last set failure + LP","Reclining grows the rectus femoris more"],
-  ["d3-rdl","","Dumbbell Romanian deadlift",3,8,12,5,C2,"Weight per dumbbell; hinge until hamstrings are fully stretched",1],
-  ["d3-hipthrust","","Machine hip thrust (or dumbbell/plate hip thrust)",3,8,12,10,"1 RIR, last set failure","Pause 1 s at the top"],
-  ["d3-calf","","Standing calf raise",4,8,12,10,"Failure + LP","2 s pause in the stretch"]]],
- ["d4","Chest & Back","Fri",[
-  ["d4-incdb","","Incline dumbbell press (30°)",3,8,12,5,C2,"Upper chest; weight per dumbbell"],
-  ["d4-cablerow","","Seated cable row, wide grip",3,8,12,10,C2,"Lean forward slightly at the stretch"],
-  ["d4-1armpd","A1","Half-kneeling one-arm cable pulldown",3,8,12,5,C2,"Cable tower, pulleys high. Each side; weight per arm"],
-  ["d4-revcross","A2","Reverse cable crossover (rear delts)",3,12,20,5,"1 RIR, last set failure","Same high pulleys. Arms cross at the start; weight per side"],
-  ["d4-lthfly","","Low-to-high cable fly",2,10,15,5,"Last set failure","Upper chest"],
-  ["d4-pecdeck","","Pec deck, sitting slightly forward",2,10,15,5,"Last set failure + LP","Deep stretch at the start"],
-  ["d4-straightarm","B1","Kneeling straight-arm cable pulldown",2,10,15,5,"Failure + LP","Cable tower, rope on a high pulley"],
-  ["d4-crunch","B2","Cable crunch",3,10,15,10,"1 RIR","Same rope and pulley: stay kneeling"],
-  ["d4-legraise","","Hanging leg raise",2,10,20,0,"Failure","Bodyweight: log 0 lb, or the load you hold"]]],
- ["d5","Shoulders & Arms","Sat",[
-  ["d5-leanin","","Lean-in dumbbell lateral raise",4,10,15,5,"1 RIR, last set failure + LP","Hold a post, lean toward it"],
-  ["d5-bayes","A1","Bayesian cable curl",3,8,12,5,"1 RIR, last set failure + LP","Cable tower, low pulley, facing away. Core biceps lift"],
-  ["d2-ohext","A2","Overhead cable triceps extension (rope)",4,8,12,5,"1 RIR, last set failure","Same low pulley, facing away; elbows by ears, full stretch"],
-  ["d5-yraise","B1","Cable Y-raise",3,12,20,5,"Last set failure","Cable tower, pulleys low"],
-  ["d5-rope","B2","Rope triceps pushdown",3,10,15,5,"Last set: drop set","Same tower: rope on a high pulley"],
-  ["d5-dbpreacher","","Dumbbell preacher curl",3,10,15,5,"Last set failure + LP","Builds the brachialis too"],
-  ["d5-lpcalf","","Leg press calf raise (knees straight)",3,10,15,10,"Failure + LP","Straight knees train the gastrocnemius far more than seated"]]]
+ ["n1","Chest & Back","Mon",[
+  ["d1-press","","Machine chest press",3,6,10,10,C2,"Handles at mid-chest. Full chest stretch before each press",1],
+  ["d1-row","","Chest-supported machine row",3,8,12,10,C2,"Elbows about 45° out. Let the shoulder blades spread at the bottom",1],
+  ["d1-pulldown","","Lat pulldown (neutral grip)",3,8,12,10,C2,"Arms straight at the top. Drive the elbows to your ribs",1],
+  ["d1-pecdeck","A1","Pec deck",3,10,15,5,IS,"Pause 1 s in the stretch"],
+  ["d1-revpec","A2","Reverse pec deck, one arm, sitting sideways",3,12,20,5,IS,"Same machine: swing the handles back. Move the arm, not the shoulder blade"]]],
+ ["n2","Shoulders & Arms","Tue",[
+  ["d2-cuffed","","One-arm cable lateral raise (cuff or handle)",5,10,15,5,IS,"Pulley at hand height, so the bottom of the rep is loaded. Weight per arm"],
+  ["d2-shpress","","Machine shoulder press",2,8,12,10,C2,"Lower until the hands reach ear level or below",1],
+  ["d2-inccurl","A1","Incline dumbbell curl (45-60°)",3,8,12,5,IS,"Elbows stay behind the body. Weight per dumbbell"],
+  ["d5-ohdb","A2","Seated overhead dumbbell triceps extension",3,8,12,5,IS,"Same bench, back raised. One dumbbell, both hands: let it sink behind your head"],
+  ["d2-hammer","B1","Rope hammer curl",3,10,15,5,IS,"Cable tower: rope on the low pulley. Thumbs up throughout"],
+  ["d5-rope","B2","Rope triceps pushdown",3,10,15,5,IS,"Same tower: rope on the high pulley. Elbows stay still"]]],
+ ["n3","Upper Chest & Lats","Thu",[
+  ["d4-incdb","","Incline dumbbell press (30°)",3,8,12,5,C2,"Lower to a full chest stretch. Weight per dumbbell",1],
+  ["d4-1armpd","","Half-kneeling one-arm cable pulldown",4,8,12,5,C2,"Reach up and slightly forward, then pull the elbow to the hip. Each side; weight per arm",1],
+  ["d1-incfly","A1","Incline cable fly (bench at 30° between cables)",3,10,15,5,IS,"Cable tower, pulleys low"],
+  ["n3-cablelat","A2","One-arm cable lateral raise, lighter",3,12,20,5,IS,"Same low pulleys: step off the bench. Weight per arm"],
+  ["d4-cablerow","","Seated cable row (elbows tucked)",3,8,12,10,C2,"Lean forward slightly for the stretch, then sit tall",1],
+  ["d4-legraise","","Hanging leg raise",3,8,15,0,"0-1 RIR","For abs: curl the pelvis up, bend the knees to make it easier. Log 0 lb, or the load you hold"]]],
+ ["n4","Arms & Rear Delts","Fri",[
+  ["d5-bayes","A1","Bayesian cable curl",3,8,12,5,IS,"Cable tower, low pulley, facing away. Arm trails behind the body"],
+  ["d2-ohext","A2","Overhead cable triceps extension (rope)",3,8,12,5,IS,"Same low pulley, still facing away. Upper arms by the ears"],
+  ["d5-dbpreacher","","Preacher curl (dumbbell or machine)",3,10,15,5,IS,"Control the last third of the way down. Stick to one version so targets stay accurate"],
+  ["d2-crossext","B1","Cross-body cable triceps extension",3,10,15,5,IS,"Cable tower, pulley high. Weight per arm"],
+  ["d4-revcross","B2","Reverse cable crossover (rear delts)",3,12,20,5,IS,"Same high pulleys. Start with the arms crossed; weight per side"],
+  ["n4-revcurl","C1","Dumbbell reverse curl",2,12,20,5,"0-1 RIR","Palms down. Weight per dumbbell"],
+  ["n4-wrist","C2","Dumbbell wrist curl",2,12,20,5,"0-1 RIR","Same dumbbells, forearms on the bench. Weight per dumbbell"]]],
+ ["n5","V-Taper","Sat",[
+  ["d5-leanin","A1","Dumbbell lateral raise",4,12,20,5,IS,"Raise out and slightly forward. Weight per dumbbell"],
+  ["n5-dbshrug","A2","Dumbbell shrug",3,10,15,5,IS,"Heavier pair, same spot. Full drop at the bottom. Weight per dumbbell"],
+  ["d4-lthfly","B1","Low-to-high cable fly",3,10,15,5,IS,"Cable tower, pulleys low. Finish with the hands at chin height"],
+  ["d5-yraise","B2","Cable Y-raise",3,12,20,5,IS,"Same low pulleys. Arms finish in a Y"],
+  ["d4-straightarm","C1","Straight-arm rope pulldown",3,10,15,5,IS,"Rope on a high pulley. Hinge forward and reach at the top"],
+  ["d4-crunch","C2","Cable crunch",3,10,15,10,IS,"Same rope and pulley: kneel. Round the spine, hips still"]]]
 ];
 const DAYS=RAW.map(([id,name,dow,exs],i)=>({id,num:i+1,name,dow,ex:exs.map(a=>{
-  const [eid,ss,nm,sets,min,max,inc,effort,note,leg]=a;
-  const drop=(ss||leg)?0.10:0.15;
-  const rest=leg?150:(ss&&ss[1]==="1")?15:90;
-  return {id:eid,ss,name:nm,sets,min,max,inc,effort,note,drop,rest,leg:!!leg,day:id};
+  const [eid,ss,nm,sets,min,max,inc,effort,note,big]=a;
+  return {id:eid,ss,name:nm,sets,min,max,inc,effort,note,big:!!big,day:id};
 })}));
 const EX={}; DAYS.forEach(d=>d.ex.forEach(e=>EX[e.id]=e));
 // Supersets can be split per pair (machines too far apart): then they run as straight sets with 2 min rest
 const pairKey=ex=>ex.day+":"+ex.ss[0];
 function isSS(ex){return !!(ex&&ex.ss)&&opt("supersets")!==false}
 function partner(ex){if(!ex.ss)return null;const d=DAYS.find(d=>d.id===ex.day);return d.ex.find(e=>e.ss===ex.ss[0]+(ex.ss[1]==="1"?"2":"1"))||null}
-function restOf(ex){if(ex.leg)return opt("restLeg");if(isSS(ex)&&ex.ss[1]==="1")return opt("ssGap");return opt("restIso")}
+function restOf(ex){if(ex.big)return opt("restLeg");if(isSS(ex)&&ex.ss[1]==="1")return opt("ssGap");return opt("restIso")}
 // rep drop to the next set depends on rest (Senna 2011): supersets and long rests ~10%, 90 s ~15%, 60 s ~20%
-function dropOf(ex){if(ex.leg||isSS(ex))return 0.10;const t=opt("restIso");return t>=120?0.10:t<=60?0.20:0.15}
+function dropOf(ex){if(ex.big||isSS(ex))return 0.10;const t=opt("restIso");return t>=120?0.10:t<=60?0.20:0.15}
 
 /* ---------------- State + storage ---------------- */
 const DEF_SETTINGS={bw:190,bf:15,maint:null,rate:null,steps:11000,example:true,inc:{}};
@@ -325,11 +317,49 @@ function applyDocs(docs){
 function initStore(){
   MODE="local"; const l=lsRead();
   if(l){try{S=normalizeImport(l)}catch(e){S=Object.assign(S,l)}}
-  ensure(); applyFocus();
+  const switched=!S.prog; ensure(); applyFocus(); if(switched&&l)lsWrite();
   LOADED=true; render();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 }
 
+
+/* ---------------- Switching programs ----------------
+   S.prog = {v, start, off}: weeks 1..off of an exercise were logged on an earlier program, so week off+1 is week 1 of this one.
+   S.past = finished workouts from earlier programs, stored with their own names so later edits to RAW can't change them. */
+const OLD=[["d1","Chest & Back",{"d1-press":"Machine chest press","d1-pulldown":"Lat pulldown","d1-incfly":"Incline cable fly","d1-shrug":"Cable shrug","d1-row":"Chest-supported machine row","d1-pecdeck":"Pec deck / machine fly","d1-revpec":"Reverse pec deck, one arm, sitting sideways","d1-pullover":"Machine or cable lat pullover"}],
+ ["d2","Shoulders & Arms",{"d2-cuffed":"Behind-the-back cuffed cable lateral raise","d2-shpress":"Machine shoulder press","d2-machlat":"Machine lateral raise","d2-inccurl":"Incline dumbbell curl","d5-ohdb":"Seated overhead dumbbell triceps extension","d2-hammer":"Rope hammer curl","d2-crossext":"Cross-body cable triceps extension","d2-preacher":"Preacher curl"}],
+ ["d3","Legs",{"d3-seatcurl":"Seated leg curl","d3-hack":"Hack squat or pendulum squat","d3-legext":"Leg extension, seat reclined","d3-rdl":"Dumbbell Romanian deadlift","d3-hipthrust":"Machine hip thrust","d3-calf":"Standing calf raise"}],
+ ["d4","Chest & Back",{"d4-incdb":"Incline dumbbell press","d4-cablerow":"Seated cable row, wide grip","d4-1armpd":"Half-kneeling one-arm cable pulldown","d4-revcross":"Reverse cable crossover","d4-lthfly":"Low-to-high cable fly","d4-pecdeck":"Pec deck, sitting slightly forward","d4-straightarm":"Kneeling straight-arm cable pulldown","d4-crunch":"Cable crunch","d4-legraise":"Hanging leg raise"}],
+ ["d5","Shoulders & Arms",{"d5-leanin":"Lean-in dumbbell lateral raise","d5-bayes":"Bayesian cable curl","d2-ohext":"Overhead cable triceps extension","d5-yraise":"Cable Y-raise","d5-rope":"Rope triceps pushdown","d5-dbpreacher":"Dumbbell preacher curl","d5-lpcalf":"Leg press calf raise"}]];
+// With no log of its own, an exercise starts from the last session of the closest match
+const SEED={"n3-cablelat":"d2-cuffed","d1-pecdeck":"d4-pecdeck","d5-dbpreacher":"d2-preacher"};
+const progOff=()=>(S.prog&&S.prog.off)||0;
+const progStart=()=>(S.prog&&S.prog.start)||0;
+const wkNo=k=>k-progOff();
+const okSet=x=>!!x&&typeof x.r==="number";
+function weekKeys(id){const ws=(S.ex[id]&&S.ex[id].weeks)||{};return Object.keys(ws).map(Number).filter(k=>k>0&&(ws[k]||[]).some(okSet)).sort((a,b)=>a-b)}
+function switchProgram(){
+  const now=Date.now(), past=[];
+  // 1. keep every old workout as it was, records included
+  OLD.forEach(([did,name,exs],di)=>{const byWeek={};
+    Object.keys(exs).forEach(id=>{const all=[];weekKeys(id).forEach(k=>S.ex[id].weeks[k].forEach((x,s)=>{if(okSet(x))all.push({k,s,x})}));
+      let best=0;all.slice().sort((a,b)=>(a.x.t||0)-(b.x.t||0)||a.k-b.k||a.s-b.s).forEach(z=>{const p=perf(z.x),o={n:exs[id],id,s:z.s,w:z.x.w||0,r:z.x.r,t:z.x.t||0};
+        if(z.x.t&&best>0&&p>best*1.0001)o.pr=1;if(p>best)best=p;(byWeek[z.k]=byWeek[z.k]||[]).push(o)})});
+    Object.keys(byWeek).map(Number).forEach(k=>{const sets=byWeek[k],ts=sets.map(x=>x.t).filter(Boolean),m=(S.sessions&&S.sessions[did+":"+k])||{};
+      const start=ts.length?Math.min(...ts):0,end=m.end||(ts.length?Math.max(...ts):0);
+      past.push({num:di+1,name,week:k,start,end,early:!!m.early,sets})})});
+  (S.skips||[]).forEach(x=>{const di=OLD.findIndex(d=>d[0]===x.day);if(di>=0)past.push({skip:true,num:di+1,name:OLD[di][1],start:x.t})});
+  // 2. line up the last old session of every kept exercise, so the next one is week 1
+  const last=id=>weekKeys(id).pop()||0, ids=Object.keys(EX), off=Math.max(0,...ids.map(id=>last(id)||last(SEED[id])));
+  const next={},inc=Object.assign({},S.settings.inc);
+  ids.forEach(id=>{const L=last(id),from=SEED[id];
+    if(L){const w={};weekKeys(id).forEach(k=>{w[k+off-L]=S.ex[id].weeks[k]});next[id]={weeks:w}}
+    else if(from&&last(from)){next[id]={weeks:{[off]:S.ex[from].weeks[last(from)].map(x=>okSet(x)?{w:x.w,r:x.r,t:x.t,seed:1}:null)}};if(inc[id]==null&&inc[from]!=null)inc[id]=inc[from]}});
+  S.ex=Object.assign({},S.ex,next); S.settings.inc=inc;
+  S.past=(S.past||[]).concat(past); S.sessions={}; S.skips=[];
+  S.settings.focus=[]; S.settings.focusStart=null;
+  S.prog={v:2,start:now,off};
+}
 
 /* ---------------- Data export / import ---------------- */
 function exportText(){return JSON.stringify({app:"shred-coach",v:1,exported:new Date().toISOString(),data:S})}
@@ -339,7 +369,8 @@ function normalizeImport(o){
   const ex={}; Object.keys(o.ex).forEach(k=>{const w=o.ex[k]&&o.ex[k].weeks; if(w&&typeof w==="object")ex[k]={weeks:w}});
   const st=Object.assign({},DEF_SETTINGS,o.settings||{}); st.inc=Object.assign({},(o.settings&&o.settings.inc)||{});
   return {settings:st,checkins:{weeks:Array.isArray(o.checkins&&o.checkins.weeks)?o.checkins.weeks:[]},ex,
-    daily:(o.daily&&typeof o.daily==="object")?o.daily:{},sessions:(o.sessions&&typeof o.sessions==="object")?o.sessions:{},skips:Array.isArray(o.skips)?o.skips:[],restDay:typeof o.restDay==="string"?o.restDay:null,meas:Array.isArray(o.meas)?o.meas:[],cal:(o.cal&&typeof o.cal==="object")?o.cal:null};
+    daily:(o.daily&&typeof o.daily==="object")?o.daily:{},sessions:(o.sessions&&typeof o.sessions==="object")?o.sessions:{},skips:Array.isArray(o.skips)?o.skips:[],restDay:typeof o.restDay==="string"?o.restDay:null,meas:Array.isArray(o.meas)?o.meas:[],cal:(o.cal&&typeof o.cal==="object")?o.cal:null,
+    past:Array.isArray(o.past)?o.past:[],prog:(o.prog&&o.prog.v>=2)?o.prog:null};
 }
 function showBox(t){const b=document.getElementById("dbox");if(!b)return;b.hidden=false;b.value=t;b.focus();b.select();try{b.setSelectionRange(0,t.length)}catch(e){}}
 function copyData(){
@@ -397,6 +428,8 @@ function ensure(){
   if(!S.sessions||typeof S.sessions!=="object")S.sessions={};
   if(!Array.isArray(S.skips))S.skips=[];
   if(S.cal===undefined)S.cal=null;
+  if(!Array.isArray(S.past))S.past=[];
+  if(!S.prog)switchProgram();
   // carry old weekly check-ins over once
   if(!S.settings.migratedDaily){(S.checkins&&S.checkins.weeks||[]).forEach(e=>{if(e&&e.date&&e.weight>0&&!(S.daily[e.date]&&S.daily[e.date].w))S.daily[e.date]=Object.assign({},S.daily[e.date],{w:e.weight});if(e&&e.date&&e.waist>0)S.meas.push({date:e.date,waist:e.waist})});S.settings.migratedDaily=true}
 }
@@ -450,20 +483,21 @@ function exChange(id){const b=wkBest(id),ks=Object.keys(b).map(Number).sort((a,c
   const base=ks.filter(k=>k<=L-2&&k>=L-4);const B=base.length?base[0]:(ks.filter(k=>k<L).pop());if(B==null||!b[B])return null;return {pct:(b[L]/b[B]-1)*100,from:B,to:L,now:b[L]}}
 function strengthIndex(){const ch=[];Object.keys(EX).forEach(id=>{const c=exChange(id);if(c&&c.to-c.from>=2)ch.push(c.pct)});if(ch.length<3)return null;return {pct:ch.reduce((a,b)=>a+b,0)/ch.length,n:ch.length}}
 function bestExcept(id,k,s){const ws=(S.ex[id]&&S.ex[id].weeks)||{};let b=0;Object.keys(ws).forEach(kk=>(ws[kk]||[]).forEach((x,i)=>{if(x&&typeof x.r==="number"&&!(+kk===+k&&i===+s)){const p=perf(x);if(p>b)b=p}}));return b}
-function prList(){const ev=[];Object.keys(EX).forEach(id=>{const sets=[];const ws=(S.ex[id]&&S.ex[id].weeks)||{};Object.keys(ws).forEach(k=>(ws[k]||[]).forEach(x=>{if(x&&typeof x.r==="number"&&x.t)sets.push(x)}));
+function prList(){const ev=[];Object.keys(EX).forEach(id=>{const sets=[];const ws=(S.ex[id]&&S.ex[id].weeks)||{};Object.keys(ws).forEach(k=>(ws[k]||[]).forEach(x=>{if(x&&typeof x.r==="number"&&x.t&&!x.seed)sets.push(x)}));
   sets.sort((a,b)=>a.t-b.t);let best=0;sets.forEach(x=>{const p=perf(x);if(best>0&&p>best*1.0001)ev.push({id,x,p});if(p>best)best=p})});return ev.sort((a,b)=>b.x.t-a.x.t)}
 
 /* ---------- weak-point focus ---------- */
-const FOCUS={side:["Side delts",{"d2-cuffed":1,"d2-machlat":1,"d5-leanin":1}],upper:["Upper chest",{"d1-incfly":1,"d4-incdb":1,"d4-lthfly":1}],
-  width:["Back width (lats)",{"d1-pulldown":1,"d4-1armpd":1,"d1-pullover":1}],rear:["Rear delts",{"d1-revpec":1,"d4-revcross":1}],
-  biceps:["Biceps",{"d2-inccurl":1,"d5-bayes":1,"d5-dbpreacher":1}],triceps:["Triceps",{"d2-crossext":1,"d5-rope":1}],
-  chest:["Chest (overall)",{"d1-press":1,"d1-pecdeck":1,"d4-pecdeck":1}],quads:["Quads",{"d3-legext":1,"d3-hack":1}],
-  hams:["Hamstrings",{"d3-seatcurl":1,"d3-rdl":1}],calves:["Calves",{"d3-calf":1,"d5-lpcalf":1}],abs:["Abs",{"d4-crunch":1,"d4-legraise":1}]};
+// one block at a time: [label, sets added, sets trimmed elsewhere]
+const FOCUS={side:["Side delts",{"d2-cuffed":2,"n3-cablelat":2,"d5-leanin":2},{"d1-pecdeck":1,"d5-dbpreacher":1,"d2-crossext":1}],
+  upper:["Upper chest",{"d4-incdb":2,"d1-incfly":2,"d4-lthfly":2},{"d5-dbpreacher":1,"d2-crossext":1,"d2-cuffed":1}],
+  width:["Lats",{"d1-pulldown":2,"d4-1armpd":2,"d4-straightarm":2},{"d1-pecdeck":1,"d5-dbpreacher":1,"d2-crossext":1}],
+  arms:["Arms",{"d2-inccurl":2,"d5-ohdb":2,"d5-bayes":2,"d2-ohext":2},{"d1-pecdeck":1,"d1-revpec":1,"d1-row":1}]};
 let BASE=null;
 function applyFocus(){
   if(!BASE)BASE={order:DAYS.map(d=>d.ex.slice()),sets:Object.fromEntries(Object.values(EX).map(e=>[e.id,e.sets]))};
   const f=(S.settings.focus||[]).filter(k=>FOCUS[k]),bonus={};f.forEach(k=>Object.entries(FOCUS[k][1]).forEach(([id,n])=>{bonus[id]=(bonus[id]||0)+n}));
-  Object.values(EX).forEach(e=>{e.sets=BASE.sets[e.id]+(bonus[e.id]||0)});
+  const trim={};f.forEach(k=>Object.entries(FOCUS[k][2]).forEach(([id,n])=>{trim[id]=(trim[id]||0)+n}));
+  Object.values(EX).forEach(e=>{e.sets=Math.max(1,BASE.sets[e.id]+(bonus[e.id]||0)-(trim[e.id]||0))});
   DAYS.forEach((d,i)=>{const base=BASE.order[i];const grp=e=>e.ss?e.day+e.ss[0]:e.id;const hot=new Set(base.filter(e=>bonus[e.id]).map(grp));
     d.ex=base.filter(e=>hot.has(grp(e))).concat(base.filter(e=>!hot.has(grp(e))))});
 }
@@ -471,12 +505,12 @@ function focusWeek(){const s=S.settings.focusStart;return s?Math.floor(daysBetwe
 function focusLine(){const f=(S.settings.focus||[]).filter(k=>FOCUS[k]);if(!f.length)return "";const w=focusWeek();
   return `<a class="card focusline" href="#settings" style="text-decoration:none;color:inherit"><span class="label">Focus</span> <b>${f.map(k=>esc(FOCUS[k][0])).join(" + ")}</b> <span class="small muted">· week ${w} of 8${w>8?" · time to rotate to a new focus":""}</span></a>`}
 function focusCard(){const f=S.settings.focus||[];
-  return `<div class="card scard"><h3>Weak-point focus</h3><p class="small muted" style="margin:0 0 8px">Pick up to 2 lagging muscles. Each gets 2–3 extra sets a week and moves to the start of its session. Rotate every 6–8 weeks.${f.length?` You're in week ${focusWeek()}.`:""}</p>
+  return `<div class="card scard"><h3>Weak-point focus</h3><p class="small muted" style="margin:0 0 8px">After 6–8 good weeks, pick one lagging area. Its lifts get 2 extra sets each and move to the start of their sessions, and 3 other lifts lose 1 set. Run it 6–8 weeks. Skip this while you're cutting.${f.length?` You're in week ${focusWeek()}.`:""}</p>
    <div class="seg">${Object.entries(FOCUS).map(([k,[l]])=>`<button type="button" class="${f.includes(k)?"on":""}" aria-pressed="${f.includes(k)}" data-focus="${k}">${esc(l)}</button>`).join("")}</div></div>`}
 function bindFocus(){app.querySelectorAll("[data-focus]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.focus;let f=(S.settings.focus||[]).slice();
-  if(f.includes(k))f=f.filter(x=>x!==k);else{if(f.length>=2){toast("Pick up to 2. Tap one to turn it off first.");return}f.push(k)}
+  f=f.includes(k)?[]:[k];
   S.settings.focus=f;S.settings.focusStart=f.length?todayKey():null;applyFocus();save("settings");const y=window.scrollY;render();window.scrollTo(0,y);
-  if(f.includes(k))toast(FOCUS[k][0]+": +"+Object.keys(FOCUS[k][1]).length+" sets a week, moved first in its sessions.")}))}
+  if(f.includes(k))toast(FOCUS[k][0]+" focus on: +"+Object.values(FOCUS[k][1]).reduce((a,b)=>a+b,0)+" sets a week, moved first in its sessions.")}))}
 
 /* ---------- charts ---------- */
 function lineChart(series,o){o=o||{};const all=series.flatMap(s=>s.pts);if(all.length<2)return "";
@@ -638,7 +672,7 @@ function sessionStats(day,week){const sets=sessionSets(day,week);if(!sets.length
   const prs=prList().filter(p=>ids.has(p.id)&&p.x.t>=start&&p.x.t<=end+1);
   let total=0;day.ex.forEach(e=>{total+=e.sets});
   return {day,week,sets,start,end,mins:start&&end?Math.max(1,Math.round((end-start)/60000)+1):null,vol,prs,total,early:!!meta.early}}
-function allSessions(){const out=[];DAYS.forEach(d=>{const wks=new Set();Object.values(EX).filter(e=>e.day===d.id).forEach(e=>{Object.keys((S.ex[e.id]&&S.ex[e.id].weeks)||{}).forEach(k=>wks.add(+k))});
+function allSessions(){const out=[];DAYS.forEach(d=>{const wks=new Set();Object.values(EX).filter(e=>e.day===d.id).forEach(e=>{Object.keys((S.ex[e.id]&&S.ex[e.id].weeks)||{}).forEach(k=>{if(+k>progOff())wks.add(+k)})});
   wks.forEach(w=>{const st=sessionStats(d,w);if(st&&st.sets.length)out.push(st)})});return out.sort((a,b)=>b.start-a.start)}
 function closeSheet(){const o=document.getElementById("sheet");if(o)o.remove();document.body.classList.remove("noscroll")}
 function sheet(html){closeSheet();const o=document.createElement("div");o.id="sheet";o.className="sheet-bg";
@@ -652,7 +686,7 @@ function statsHtml(x){return `<div class="kpis"><div class="kpi"><span class="la
 function endWorkout(day,week,early){S.sessions=Object.assign({},S.sessions,{[day.id+":"+week]:{end:Date.now(),early:!!early}});save("sessions");
   try{clearInterval(restT);cancelBeep();cancelPush();const re=document.getElementById("rest");re.hidden=true;re.classList.remove("over")}catch(e){}
   const x=sessionStats(day,week);
-  sheet(`<h2>Workout saved</h2><p class="small muted" style="margin:0 0 10px">Day ${day.num} · ${esc(day.name)} · week ${week}${early?" · ended early":""}</p>${x?statsHtml(x):""}
+  sheet(`<h2>Workout saved</h2><p class="small muted" style="margin:0 0 10px">Day ${day.num} · ${esc(day.name)} · week ${wkNo(week)}${early?" · ended early":""}</p>${x?statsHtml(x):""}
    <p class="small muted" style="margin:10px 0 0">${early&&x&&x.sets.length<x.total?"Skipped sets keep their last targets next time.":"Next session's targets are ready."}</p>
    <div class="row-actions"><button class="btn" id="sh-home">Done</button><button class="btn ghost" id="sh-hist">All workouts</button></div>`);
   document.getElementById("sh-home").onclick=()=>{closeSheet();location.hash="#train"};
@@ -664,20 +698,25 @@ function askEnd(day){const st=dayState(day);const left=st.total-st.done;
   document.getElementById("sh-end").onclick=()=>endWorkout(day,st.dw,true);document.getElementById("sh-no").onclick=closeSheet;
 }
 function finishedPopup(day,week){const x=sessionStats(day,week);
-  sheet(`<div style="font-size:34px;line-height:1">🎉</div><h2>Every set done</h2><p class="small muted" style="margin:0 0 10px">Day ${day.num} · ${esc(day.name)} · week ${week}</p>${x?statsHtml(x):""}
+  sheet(`<div style="font-size:34px;line-height:1">🎉</div><h2>Every set done</h2><p class="small muted" style="margin:0 0 10px">Day ${day.num} · ${esc(day.name)} · week ${wkNo(week)}</p>${x?statsHtml(x):""}
    <div class="row-actions"><button class="btn endbtn" id="sh-end">End workout</button><button class="btn ghost" id="sh-no">Not yet</button></div>`);
   document.getElementById("sh-end").onclick=()=>endWorkout(day,week,false);document.getElementById("sh-no").onclick=closeSheet;
 }
 function renderHistory(){
-  const all=allSessions().concat((S.skips||[]).map(x=>({skip:true,start:x.t,day:DAYS.find(d=>d.id===x.day)})).filter(x=>x.day)).sort((a,b)=>b.start-a.start);const fmtD=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  const live=allSessions().map(x=>({num:x.day.num,name:x.day.name,week:wkNo(x.week),start:x.start,mins:x.mins,early:x.early,sets:x.sets.map(z=>({n:z.ex.name.split(" (")[0],s:z.s,w:z.x.w,r:z.x.r,pr:x.prs.some(p=>p.x===z.x)}))}));
+  const old=S.past.map(x=>x.skip?Object.assign({old:true},x):Object.assign({old:true},x,{mins:x.start&&x.end?Math.max(1,Math.round((x.end-x.start)/60000)+1):null}));
+  const all=live.concat(old,(S.skips||[]).map(x=>{const d=DAYS.find(d=>d.id===x.day);return d?{skip:true,start:x.t,num:d.num,name:d.name}:null}).filter(Boolean)).sort((a,b)=>b.start-a.start);
+  const fmtD=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
   app.innerHTML=`<div class="top"><a class="iconbtn" href="#train" onclick="if(history.length>1){history.back();return false}" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></a><div class="grow"><div class="sub">Shred Coach</div><h1>All workouts</h1></div>${GEAR_HTML}</div>
   <div class="stack">${all.length?`<div class="small muted">${all.filter(x=>!x.skip).length} workout${all.filter(x=>!x.skip).length===1?"":"s"} logged</div>`+all.map(x=>{
-    if(x.skip)return `<div class="card skiprow"><span><b>Day ${x.day.num} · ${esc(x.day.name)}</b> <span class="small muted">· ${fmtD(x.start)}</span></span><span class="small muted">Skipped</span></div>`;
-    const byEx=[];x.sets.forEach(z=>{let g=byEx.find(q=>q.ex===z.ex);if(!g){g={ex:z.ex,sets:[]};byEx.push(g)}g.sets.push(z)});
-    return `<details class="card hist"><summary><div><b>Day ${x.day.num} · ${esc(x.day.name)}</b><span class="small muted">${x.start?fmtD(x.start):""} · week ${x.week}</span></div>
-      <span class="small muted hs">${x.sets.length} sets${x.mins!=null?" · "+x.mins+" min":""}${x.prs.length?" · 🏆"+x.prs.length:""}${x.early?" · ended early":""}</span></summary>
-      ${byEx.map(g=>`<div class="hrow"><b>${esc(g.ex.name.split(" (")[0])}</b><span>${g.sets.sort((a,b)=>a.s-b.s).map(z=>{const pr=x.prs.some(p=>p.x===z.x);return `<i class="${pr?"pr":""}">${esc(fmtT(z.x.w,z.x.r))}${pr?" 🏆":""}</i>`}).join("")}</span></div>`).join("")}
-      <div class="small muted" style="margin-top:8px">Volume ${Math.round(x.vol).toLocaleString()} lb</div></details>`}).join("")
+    const tag=x.old?`<span class="small muted"> · old plan</span>`:"";
+    if(x.skip)return `<div class="card skiprow"><span><b>Day ${x.num} · ${esc(x.name)}</b> <span class="small muted">· ${fmtD(x.start)}</span>${tag}</span><span class="small muted">Skipped</span></div>`;
+    const byEx=[];x.sets.forEach(z=>{let g=byEx.find(q=>q.n===z.n);if(!g){g={n:z.n,sets:[]};byEx.push(g)}g.sets.push(z)});
+    const prs=x.sets.filter(z=>z.pr).length,vol=x.sets.reduce((a,z)=>a+(z.w>0?z.w*z.r:0),0);
+    return `<details class="card hist"><summary><div><b>Day ${x.num} · ${esc(x.name)}</b><span class="small muted">${x.start?fmtD(x.start):""} · week ${x.week}${x.old?" · old plan":""}</span></div>
+      <span class="small muted hs">${x.sets.length} sets${x.mins!=null?" · "+x.mins+" min":""}${prs?" · 🏆"+prs:""}${x.early?" · ended early":""}</span></summary>
+      ${byEx.map(g=>`<div class="hrow"><b>${esc(g.n)}</b><span>${g.sets.slice().sort((a,b)=>a.s-b.s).map(z=>`<i class="${z.pr?"pr":""}">${esc(fmtT(z.w,z.r))}${z.pr?" 🏆":""}</i>`).join("")}</span></div>`).join("")}
+      <div class="small muted" style="margin-top:8px">Volume ${Math.round(vol).toLocaleString()} lb</div></details>`}).join("")
     :`<div class="card small muted">No workouts yet. Finish a session and it shows up here.</div>`}</div>`;
 }
 
@@ -701,13 +740,13 @@ const fmtW=w=>(Math.round(w*100)/100).toString();
 function fmtT(w,r,min,max){ if(r==null)return min+"–"+max+" reps"; if(!(w>0))return r+" reps"; return fmtW(w)+" lb × "+r; }
 
 function dayState(day){
-  let saw=0; const rows=[];
+  let saw=progOff(); const rows=[];  // everything up to progOff counts as a finished session
   day.ex.forEach(ex=>{for(let s=0;s<ex.sets;s++){saw=Math.max(saw,lw(ex.id,s))}});
   // A session stays open for 12 h after its last logged set. After that, the next visit is a new week,
   // and anything skipped last time simply gets its target from the last time it was done.
   let lastT=0; if(saw)day.ex.forEach(ex=>{((S.ex[ex.id]&&S.ex[ex.id].weeks&&S.ex[ex.id].weeks[saw])||[]).forEach(x=>{if(x&&x.t>lastT)lastT=x.t})});
   const ended=!!(saw&&S.sessions&&S.sessions[day.id+":"+saw]&&S.sessions[day.id+":"+saw].end);
-  const expired=saw>0&&(ended||(lastT>0&&Date.now()-lastT>12*3600e3));
+  const expired=saw>0&&(saw===progOff()||ended||(lastT>0&&Date.now()-lastT>12*3600e3));
   day.ex.forEach(ex=>{for(let s=0;s<ex.sets;s++){
     const L=lw(ex.id,s); const status=L===0?((saw===0||expired)?"N":"P"):((L<saw&&!expired)?"P":"D");
     const KB=kb(ex.id,s,saw); const PA=saw?perf(getSet(ex.id,saw,s)):null; const PB=KB?perf(getSet(ex.id,KB,s)):null;
@@ -825,7 +864,7 @@ const app=document.getElementById("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let UI={editing:null,hist:{},incEdit:null};
 function route(){const h=(location.hash||"#train").slice(1);return h||"train"}
-function lastTrained(){let best=null,t=0;Object.keys(S.ex).forEach(id=>{const ws=S.ex[id].weeks||{};Object.values(ws).forEach(arr=>(arr||[]).forEach(x=>{if(x&&x.t>t){t=x.t;best=EX[id]&&EX[id].day}}))});return {day:best,t}}
+function lastTrained(){let best=null,t=0;Object.keys(S.ex).forEach(id=>{const ws=S.ex[id].weeks||{};Object.values(ws).forEach(arr=>(arr||[]).forEach(x=>{if(x&&x.t>t&&x.t>=progStart()&&!x.seed){t=x.t;best=EX[id]&&EX[id].day}}))});return {day:best,t}}
 function suggestedDay(){
   const states=DAYS.map(d=>({d,st:dayState(d)}));
   const inprog=states.find(x=>x.st.saw>0&&!x.st.complete&&x.st.done>0);
@@ -882,19 +921,19 @@ function renderHome(){
    : `<div class="card hero">${canUndo&&skDay?`<div class="small muted" style="margin-bottom:6px">Skipped Day ${skDay.num} · ${esc(skDay.name)}. <button class="linkbtn" id="undoskip" type="button">Undo</button></div>`:""}
      <div class="label">Up next · ${esc(d.dow)}</div>
      <h2>Day ${d.num} · ${esc(d.name)}</h2>
-     <div class="small muted">Week ${st.dw} · ${st.done}/${st.total} sets logged</div>
-     ${nx?`<div class="small"><b>${esc(nx.ex.name)}</b>, set ${nx.s+1}: <span class="num" style="font-size:20px;font-weight:700">${esc(fmtT(nx.tw,nx.tr,nx.ex.min,nx.ex.max))}</span></div>`:(st.complete?`<div class="small">Week ${st.saw} done. Next session targets are ready.</div>`:"")}
+     <div class="small muted">Week ${wkNo(st.dw)} · ${st.done}/${st.total} sets logged</div>
+     ${nx?`<div class="small"><b>${esc(nx.ex.name)}</b>, set ${nx.s+1}: <span class="num" style="font-size:20px;font-weight:700">${esc(fmtT(nx.tw,nx.tr,nx.ex.min,nx.ex.max))}</span></div>`:(st.complete?`<div class="small">Week ${wkNo(st.saw)} done. Next session targets are ready.</div>`:"")}
      <div class="row-actions"><a class="btn" href="#day${d.num}" style="text-decoration:none">${st.done>0?"Continue workout":"Start workout"}</a>${st.done===0?`<button class="btn ghost" id="skipw" type="button">Skip</button>`:""}</div>
    </div>`;
   const list=DAYS.map(dd=>{const s=dayState(dd);const pct=s.total?Math.round(s.done/s.total*100):0;
     return `<a class="day" href="#day${dd.num}" style="text-decoration:none;color:inherit">
       <div class="dn">${dd.num}<small>${esc(dd.dow.toUpperCase())}</small></div>
-      <div style="min-width:0"><div class="t">${esc(dd.name)}</div><div class="small muted">Week ${s.dw} · ${s.done}/${s.total} sets${s.complete?" · last week done":""}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div style="min-width:0"><div class="t">${esc(dd.name)}</div><div class="small muted">Week ${wkNo(s.dw)} · ${s.done}/${s.total} sets${s.complete?" · last week done":""}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a>`}).join("");
   app.innerHTML=`<div class="top"><div class="grow"><div class="sub">Shred Coach</div><h1>Train</h1></div><a class="iconbtn" href="#settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
-   <div class="stack">${storeNote()}${hero}${focusLine()}${todayNudge()}
-   <div class="label">Sessions · Thu and Sun off</div><div class="daylist">${list}</div>
-   <a class="card focusline" href="#history" style="text-decoration:none;color:inherit;display:flex;justify-content:space-between;align-items:center"><span><b>All workouts</b> <span class="small muted">· ${allSessions().length} logged</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a></div>`;
+   <div class="stack">${storeNote()}${progOff()>0&&!lastTrained().t?`<div class="notice good">Your new plan is in. Targets start from your old numbers, and past workouts are still under All workouts.</div>`:""}${hero}${focusLine()}${todayNudge()}
+   <div class="label">Sessions · Wed and Sun off</div><div class="daylist">${list}</div>
+   <a class="card focusline" href="#history" style="text-decoration:none;color:inherit;display:flex;justify-content:space-between;align-items:center"><span><b>All workouts</b> <span class="small muted">· ${allSessions().length+S.past.filter(x=>!x.skip).length} logged</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></a></div>`;
   const g=id=>document.getElementById(id);
   if(g("skipw"))g("skipw").onclick=()=>askSkip(d);
   if(g("undoskip"))g("undoskip").onclick=undoSkip;
@@ -903,21 +942,24 @@ function renderHome(){
 function renderDay(day){
   const st=dayState(day); const nx=st.next; const inprog=st.saw>0&&!st.expired&&!st.complete&&st.done>0;
   let banner;
-  if(st.saw===0)banner=`<p class="note">First session: pick weights you can lift for the rep range, 1–2 reps short of failure. The app sets every target after that.</p>`;
-  else if(!nx)banner=`<div class="notice good">Week ${st.saw} done. Next session's targets are set below.</div>`;
+  if(progOff()>0&&wkNo(st.dw)===1&&!st.complete)banner=`<p class="note">Week 1 of the new plan. Targets start from your old numbers. On exercises with no target, pick a weight that leaves 2–3 reps in the tank.</p>`;
+  else if(st.saw===0)banner=`<p class="note">First session: pick weights you can lift for the rep range, 1–2 reps short of failure. The app sets every target after that.</p>`;
+  else if(!nx)banner=`<div class="notice good">Week ${wkNo(st.saw)} done. Next session's targets are set below.</div>`;
   else banner="";
   const byEx=[];st.rows.forEach(r=>{let g=byEx.find(x=>x.ex===r.ex);if(!g){g={ex:r.ex,rows:[]};byEx.push(g)}g.rows.push(r)});
   const cards=byEx.map(g=>exCard(g,st)).join("");
   app.innerHTML=`<div class="top"><a class="iconbtn" href="#train" aria-label="Back to sessions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></a>
-     <div class="grow"><div class="sub">Day ${day.num} · ${esc(day.dow)}</div><h1>${esc(day.name)}</h1></div><span class="chip accent">Week ${st.dw}</span><a class="iconbtn" href="#settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
+     <div class="grow"><div class="sub">Day ${day.num} · ${esc(day.dow)}</div><h1>${esc(day.name)}</h1></div><span class="chip accent">Week ${wkNo(st.dw)}</span><a class="iconbtn" href="#settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
    <div class="stack">${storeNote()}${inprog?`<button class="btn endbtn wide" id="endw" type="button">End workout · ${st.done}/${st.total} sets</button>`:""}${banner}${cards}
    ${inprog?`<button class="btn endbtn wide" id="endw2" type="button">End workout</button>`:(st.done===0?`<button class="btn ghost wide" id="skipd" type="button">Skip this workout</button>`:"")}
-   <p class="note">A1 + A2 etc. are supersets: do 1, go straight to 2, rest ~90 s. Each pair uses one station: same machine, same cable tower or same bench. LP = 3–6 half reps in the stretch after failure.</p></div>`;
+   <p class="note">A1 + A2 etc. are supersets: do 1, go straight to 2, rest ~90 s. Each pair uses one station: same machine, same cable tower or same bench. RIR = reps you could still do.</p></div>`;
   bindDay(day,st);
   ["endw","endw2"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",()=>askEnd(day))});
   const sd=document.getElementById("skipd");if(sd)sd.addEventListener("click",()=>askSkip(day));
   if(UI.scrollNext){UI.scrollNext=false;const el=app.querySelector(".set.isnext");if(el)setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),50);}
 }
+// sessions from before the switch show their date instead of a week number
+function oldWk(id,k){const x=(S.ex[id].weeks[k]||[]).find(x=>x&&x.t);return x?shortDate(keyOf(new Date(x.t))):"Before"}
 function exCard(g,st){
   const ex=g.ex; const i=incOf(ex); const r0=g.rows[0];
   const trend=g.rows.map(r=>r.trend).find(Boolean);
@@ -926,7 +968,7 @@ function exCard(g,st){
   const histOpen=UI.hist[ex.id];
   let hist="";
   if(histOpen){const ks=Object.keys((S.ex[ex.id]||{}).weeks||{}).map(Number).filter(k=>{for(let s=0;s<ex.sets;s++)if(getSet(ex.id,k,s))return true;return false}).sort((a,b)=>b-a);
-    hist=`<div class="hist">${ks.length?`<table><thead><tr><th>Week</th>${Array.from({length:ex.sets},(_,s)=>`<th>Set ${s+1}</th>`).join("")}</tr></thead><tbody>${ks.map(k=>`<tr><td>${k}</td>${Array.from({length:ex.sets},(_,s)=>{const x=getSet(ex.id,k,s);return `<td>${x?esc(fmtT(x.w,x.r)):"–"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`:`<div class="note">No sets logged yet.</div>`}</div>`}
+    hist=`<div class="hist">${ks.length?`<table><thead><tr><th>Week</th>${Array.from({length:ex.sets},(_,s)=>`<th>Set ${s+1}</th>`).join("")}</tr></thead><tbody>${ks.map(k=>`<tr><td>${wkNo(k)>0?wkNo(k):oldWk(ex.id,k)}</td>${Array.from({length:ex.sets},(_,s)=>{const x=getSet(ex.id,k,s);return `<td>${x?esc(fmtT(x.w,x.r)):"–"}</td>`}).join("")}</tr>`).join("")}</tbody></table>`:`<div class="note">No sets logged yet.</div>`}</div>`}
   const incEd=UI.incEdit===ex.id?`<div class="logger edit"><div class="field"><span class="label">Smallest weight jump for this exercise (lb)</span>
      <div class="row-actions"><input id="inc-${ex.id}" type="number" inputmode="decimal" min="0" step="0.5" value="${i}" style="border:1px solid var(--line);border-radius:10px;padding:8px;width:110px;background:var(--surface)"><button class="btn small" data-act="incsave" data-ex="${ex.id}">Save</button><button class="btn ghost small" data-act="inccancel">Cancel</button></div>
      <span class="note">Use your gym's real step: dumbbells usually 5 lb each, cable stacks 5–10 lb, plate machines 10–20 lb. 0 = bodyweight.</span></div></div>`:"";
@@ -1043,7 +1085,7 @@ function scheduleBeep(secs){cancelBeep(); if(!opt("sound"))return; const ac=audi
     o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+0.2);beepNodes.push(o)});}
 function startRest(ex,day){
   const st=dayState(day); const nx=st.next; const restEl=document.getElementById("rest");
-  let secs=restOf(ex); let head;
+  let secs=restOf(ex); if(isSS(ex)&&ex.ss[1]==="1")secs=opt("restIso"); let head;
   if(!nx){head=st.complete?"Session complete. Nice work.":"All sets logged."; secs=0}
   else if(nx.ex!==ex&&isSS(ex)&&ex.ss[1]==="1"&&nx.ex.ss===ex.ss[0]+"2"){head="Superset: go straight to "+nx.ex.ss;secs=15}
   else head="Next: "+nx.ex.name+", set "+(nx.s+1);
@@ -1119,24 +1161,24 @@ function renderPlan(){
   const src=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
   app.innerHTML=`<div class="top"><div class="grow"><div class="sub">Shred Coach</div><h1>The plan</h1></div><a class="iconbtn" href="#settings" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
   <div class="stack prose">
-   <div class="card"><h3>Week</h3><ul><li>Mon: Day 1 Chest &amp; Back</li><li>Tue: Day 2 Shoulders &amp; Arms</li><li>Wed: Day 3 Legs</li><li>Thu: rest, 25–30 min cycling or incline walk</li><li>Fri: Day 4 Chest &amp; Back</li><li>Sat: Day 5 Shoulders &amp; Arms, then 20–30 min cycling</li><li>Sun: rest, long walk</li></ul></div>
+   <div class="card"><h3>Week</h3><ul><li>Mon: Day 1 Chest &amp; Back</li><li>Tue: Day 2 Shoulders &amp; Arms</li><li>Wed: rest, 25–30 min cycling or incline walk</li><li>Thu: Day 3 Upper Chest &amp; Lats</li><li>Fri: Day 4 Arms &amp; Rear Delts</li><li>Sat: Day 5 V-Taper, then 20–30 min cycling</li><li>Sun: rest, long walk</li></ul></div>
    <div class="card"><h3>How the app coaches you</h3><dl>
     <dt>Strength estimate</dt><dd>Each set becomes an estimated max using a formula fitted to 303,494 real sets, which handles light isolation lifts far better than the classic Epley formula.<span class="src">${src("Fitbod 2026, arXiv 2603.17495","https://arxiv.org/pdf/2603.17495")}</span></dd>
-    <dt>Next set, live</dt><dd>Predicted from the set you just did, minus the usual rep drop for your rest: about 10% on supersets and leg compounds, about 15% on straight sets.<span class="src">${src("Senna 2011: rest interval and reps per set","https://pmc.ncbi.nlm.nih.gov/articles/PMC3763284/")}</span></dd>
+    <dt>Next set, live</dt><dd>Predicted from the set you just did, minus the usual rep drop for your rest: about 10% on supersets and big lifts, about 15% on straight sets.<span class="src">${src("Senna 2011: rest interval and reps per set","https://pmc.ncbi.nlm.nih.gov/articles/PMC3763284/")}</span></dd>
     <dt>Adding weight</dt><dd>Only when your numbers say you'll still hit the rep minimum at the new weight; 2–3 jumps when you have the reps. If your gym's next step is too big, it keeps adding reps instead.<span class="src">${src("Plotkin 2022: rep vs load progression","https://peerj.com/articles/14142")}</span></dd>
     <dt>Off and strong sets</dt><dd>5%+ better than the same set last week: go up now. 5%+ worse: repeat last week's numbers.</dd>
     <dt>Stalls and drops</dt><dd>No progress 3 sessions running: reset 10% lighter. Down 5%+ two weeks running: do 1 fewer set of that exercise.</dd>
    </dl></div>
    <div class="card"><h3>Training rules</h3><dl>
-    <dt>Effort</dt><dd>Machine presses, pulldowns, rows, hack squat, RDL: stop 1–2 reps short every set. Isolation: last set to failure.<span class="src">${src("Refalo 2024","https://openrepository.aut.ac.nz/items/dbe641c7-a606-4e00-94bc-bb2fbe253afa/full")}</span></dd>
+    <dt>Effort</dt><dd>Presses, pulldowns, rows: stop 1–2 reps short every set. Isolation: last set to failure.<span class="src">${src("Refalo 2024","https://openrepository.aut.ac.nz/items/dbe641c7-a606-4e00-94bc-bb2fbe253afa/full")}</span></dd>
     <dt>Supersets</dt><dd>Same growth as straight sets in less time. Every pair is set up at one station (same machine, cable tower or bench), so you never walk between them.<span class="src">${src("Sports Medicine 2025 meta-analysis","https://eprints.leedsbeckett.ac.uk/id/eprint/11908")}</span></dd>
-    <dt>Volume while cutting</dt><dd>Keep sets as written: about 14–16 direct hard sets a week for upper-body muscles and 7–8 for quads and hamstrings, never more than ~11 for one muscle in a session, past which extra sets add little.<span class="src">${src("Remmert 2025: sets per session","https://sportrxiv.org/index.php/server/preprint/view/537")} · ${src("Roth 2023","https://myoton.com/publication/resistance-training-volume-does-not-influence-lean-mass-preservation-during-energy-restriction-in-trained-males/")}</span></dd>
-    <dt>Tempo and rest</dt><dd>Control the lowering (~2 s), pause in the stretch. ~90 s between rounds, 2–3 min on leg compounds.<span class="src">${src("Singer 2024","https://doaj.org/article/18363f4031e0487793db2084bee23f38")}</span></dd>
+    <dt>Volume while cutting</dt><dd>Keep sets as written: about 14–19 hard sets a week for each main muscle, counting a set as half when the muscle only assists. No muscle gets more than 7 in a session; past ~11, extra sets add little.<span class="src">${src("Remmert 2026: sets per session","https://doi.org/10.1007/s40279-026-02590-6")} · ${src("Roth 2023","https://myoton.com/publication/resistance-training-volume-does-not-influence-lean-mass-preservation-during-energy-restriction-in-trained-males/")}</span></dd>
+    <dt>Tempo and rest</dt><dd>Control the lowering (~2 s), pause in the stretch. ~90 s between rounds, 2–3 min on presses, rows and pulldowns.<span class="src">${src("Singer 2024","https://doaj.org/article/18363f4031e0487793db2084bee23f38")}</span></dd>
     <dt>Log honestly</dt><dd>People usually have about 1 more rep left than they think. Consistent effort keeps targets accurate.<span class="src">${src("Halperin 2022","https://sportrxiv.org/index.php/server/preprint/view/67")}</span></dd>
    </dl></div>
    <div class="card"><h3>Fat loss</h3><dl>
     <dt>Rate</dt><dd>1% of bodyweight a week at 15%+ body fat, slower as you get leaner.<span class="src">${src("Garthe 2011","https://lida.sport-iat.de/ta/Record/4017680?lng=en")} · ${src("Helms 2014","https://pmc.ncbi.nlm.nih.gov/articles/PMC4033492/")}</span></dd>
-    <dt>Cardio</dt><dd>Steps daily; 2–3 cycling or incline-walk sessions, never right before legs.<span class="src">${src("Lundberg 2022","https://biolayne.com/reps/issue-8/concurrent-training-cardio-will-probably-not-kill-your-gains/")}</span></dd>
+    <dt>Cardio</dt><dd>Steps daily; 2–3 cycling or incline-walk sessions.<span class="src">${src("Lundberg 2022","https://biolayne.com/reps/issue-8/concurrent-training-cardio-will-probably-not-kill-your-gains/")}</span></dd>
     <dt>Deloads</dt><dd>None scheduled: a planned week off didn't add growth and slightly cost strength. Take an easy week (half the sets) only if joints ache or you're weaker 2 weeks running.<span class="src">${src("Coleman 2024","https://peerj.com/articles/16777")}</span></dd>
     <dt>Supplements</dt><dd>Creatine 3–5 g a day; caffeine before training if you like it.</dd>
    </dl></div>
@@ -1163,7 +1205,7 @@ function renderSettings(){
    <div class="card scard"><h3>Rest timer</h3>
     ${tog("autoRest","Start timer automatically","Starts when you log a set")}
     ${pick("Rest on straight sets","Longer rest = more reps next set; targets adjust",seg("restIso",[60,75,90,120,150].map(v=>[v,secs(v)])))}
-    ${pick("Rest on hack squat and RDL","",seg("restLeg",[120,150,180,210].map(v=>[v,secs(v)])))}
+    ${pick("Rest on presses, rows and pulldowns","",seg("restLeg",[120,150,180,210].map(v=>[v,secs(v)])))}
     ${pick("Between superset exercises","",seg("ssGap",[0,15,30].map(v=>[v,v?v+" s":"None"])))}
     ${tog("sound","Alert sound","Beeps when rest is over, even with the silent switch on")}
     ${opt("sound")?pick("Volume","",seg("vol",[["low","Low"],["normal","Normal"],["high","High"]])):""}
