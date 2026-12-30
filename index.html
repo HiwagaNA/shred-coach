@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shred Coach">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <style>
@@ -402,9 +402,11 @@ function restoreText(t){
 
 
 /* ---------------- Settings ---------------- */
-const SET_DEF={autoRest:true,restIso:90,restLeg:150,ssGap:15,sound:true,vol:"normal",warn10:false,push:true,keepAwake:true,autoScroll:true,supersets:true,warmup:"compound",coach:true,theme:"system",color:"green"};
+const SET_DEF={autoRest:true,restIso:90,restLeg:150,ssGap:15,sound:true,vol:"normal",warn10:false,push:true,keepAwake:true,autoScroll:true,supersets:true,warmup:"compound",coach:true,theme:"dark",color:"green"};
 const opt=k=>(S.settings[k]===undefined||S.settings[k]===null)?SET_DEF[k]:S.settings[k];
-function applyTheme(){const cl=opt("color");if(cl&&cl!=="green")document.documentElement.dataset.color=cl;else delete document.documentElement.dataset.color;const t=opt("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+function applyTheme(){const cl=opt("color");if(cl&&cl!=="green")document.documentElement.dataset.color=cl;else delete document.documentElement.dataset.color;const t=opt("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  // phone status bar matches the app
+  document.querySelectorAll("meta[name=theme-color]").forEach(m=>{m.content=t==="dark"||t!=="light"&&/dark/.test(m.media)?"#000000":"#FFFFFF"})}
 function seg(k,opts){const cur=opt(k);return `<div class="seg" role="radiogroup">${opts.map(([v,l])=>`<button type="button" role="radio" aria-checked="${cur===v}" class="${cur===v?"on":""}" data-set="${k}" data-val="${typeof v==="number"?"n:"+v:v}">${esc(l)}</button>`).join("")}</div>`}
 function tog(k,label,desc){return `<label class="setrow"><span><b>${esc(label)}</b>${desc?`<small>${esc(desc)}</small>`:""}</span><input type="checkbox" class="switch" data-set="${k}" ${opt(k)?"checked":""}></label>`}
 function pick(label,desc,control){return `<div class="setrow col"><span><b>${esc(label)}</b>${desc?`<small>${esc(desc)}</small>`:""}</span>${control}</div>`}
